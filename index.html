@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurante Digital</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="topbar">
+      <span class="logo">🍴 Restaurante <span class="dot">Digital</span></span>
+      <button class="hamburger" id="btnMenu" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    </div>
+    <nav id="menu">
+      <ul>
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#carta">Menú</a></li>
+        <li><a href="#promociones">Promociones</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero" id="inicio">
+    <p class="eyebrow">Carta del día</p>
+    <h1>Pide desde tu mesa</h1>
+  </section>
+
+  <section id="carta">
+    <main class="grid" id="grid"></main>
+  </section>
+
+  <section class="promo-section" id="promociones">
+    <div class="section-header">
+      <p class="eyebrow">Exclusivo por la Web</p>
+      <h2>Promociones Imperdibles</h2>
+    </div>
+    <div class="grid" id="grid-promos"></div>
+  </section>
+
+  <section class="contact-section" id="contacto">
+    <div class="contact-container">
+      <div class="contact-info">
+        <p class="eyebrow">¿Tienes dudas?</p>
+        <h2>Encuéntranos Aquí</h2>
+        <p class="contact-text">Si deseas reservar para eventos especiales o tienes alguna consulta sobre los ingredientes, escríbenos directamente.</p>
+        
+        <div class="info-item">
+          <span class="info-icon">📍</span>
+          <div>
+            <h3>Dirección</h3>
+            <p>Av. Principal 123, Lima, Perú</p>
+          </div>
+        </div>
+        
+        <div class="info-item">
+          <span class="info-icon">📞</span>
+          <div>
+            <h3>Teléfono / WhatsApp</h3>
+            <p>+51 987 654 321</p>
+          </div>
+        </div>
+        
+        <div class="info-item">
+          <span class="info-icon">⏰</span>
+          <div>
+            <h3>Horario de Atención</h3>
+            <p>Lun a Dom: 12:00 PM - 11:00 PM</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form-container">
+        <form class="contact-form" onsubmit="event.preventDefault(); alert('¡Mensaje enviado con éxito! Nos comunicaremos contigo pronto.'); this.reset();">
+          <div class="form-group">
+            <label for="nombre">Nombre Completo</label>
+            <input type="text" id="nombre" placeholder="" required>
+          </div>
+          <div class="form-group">
+            <label for="email">Correo Electrónico</label>
+            <input type="email" id="email" placeholder="" required>
+          </div>
+          <div class="form-group">
+            <label for="mensaje">Mensaje o Consulta</label>
+            <textarea id="mensaje" rows="4" placeholder="" required></textarea>
+          </div>
+          <button type="submit" class="btn-submit">Enviar Mensaje</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div class="order-bar">
+    <div>
+      <div class="label">Tu pedido</div>
+      <div class="count">Pedidos</div>
+    </div>
+    <div class="badge" id="contador">0</div>
+  </div>
+
+  <script>
+    /* ============================================================
+    DATOS DE LOS PLATOS REGLARES
+    ============================================================ */
+    const platos = [
+      { emoji: "🍔", nombre: "Hamburguesa", desc: "Carne a la parrilla, queso y salsa de la casa.", precio: 18 },
+      { emoji: "🍕", nombre: "Pizza Personal", desc: "Masa artesanal, mozzarella y albahaca fresca.", precio: 22 },
+      { emoji: "🌭", nombre: "Hot Dog", desc: "Salchicha premium con papas al hilo crocantes.", precio: 12 },
+      { emoji: "🌮", nombre: "Tacos al Pastor", desc: "Tortilla suave, piña y cilantro.", precio: 16 },
+      { emoji: "🍟", nombre: "Papas Cargadas", desc: "Con queso fundido, tocino y cebollín.", precio: 14 },
+      { emoji: "🥤", nombre: "Limonada Frozen", desc: "Refrescante, hecha al momento.", precio: 8 }
+    ];
+
+    /* ============================================================
+    DATOS DE LAS PROMOCIONES
+    ============================================================ */
+    const promociones = [
+      { emoji: "🎉", nombre: "Combo Dúo Hamburguesas", desc: "2 Hamburguesas clásicas + 1 porción grande de papas fritas.", precio: 32 },
+      { emoji: "🍕", nombre: "Familiar del Fin de Semana", desc: "1 Pizza familiar premium + 1 Limonada Frozen de 1L.", precio: 45 },
+      { emoji: "🍻", nombre: "After Office Hot Dog", desc: "2 Hot Dogs premium con papas al hilo + 2 bebidas heladas.", precio: 25 }
+    ];
+
+    /* ============================================================
+    RENDERIZAR CONTENIDO DINÁMICO
+    ============================================================ */
+    const grid = document.getElementById("grid");
+    const gridPromos = document.getElementById("grid-promos");
+
+    // Inyectar Menú Regular
+    if (grid) {
+      platos.forEach((plato) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="emoji">${plato.emoji}</div>
+          <h3>${plato.nombre}</h3>
+          <p class="desc">${plato.desc}</p>
+          <div class="row">
+            <span class="price">S/.${plato.precio}<br><small>el plato</small></span>
+            <button class="btn-add">Agregar</button>
+          </div>
+        `;
+        card.querySelector(".btn-add").addEventListener("click", (e) => agregar(e.target));
+        grid.appendChild(card);
+      });
+    }
+
+    // Inyectar Promociones
+    if (gridPromos) {
+      promociones.forEach((promo) => {
+        const card = document.createElement("article");
+        card.className = "card promo-card";
+        card.innerHTML = `
+          <div class="emoji" style="background: linear-gradient(135deg, #FFE3E3, #FFCFCF);">${promo.emoji}</div>
+          <h3>${promo.nombre}</h3>
+          <p class="desc">${promo.desc}</p>
+          <div class="row">
+            <span class="price" style="color: #E0492B;">S/.${promo.precio}<br><small>¡Ahorra más!</small></span>
+            <button class="btn-add">Agregar</button>
+          </div>
+        `;
+        card.querySelector(".btn-add").addEventListener("click", (e) => agregar(e.target));
+        gridPromos.appendChild(card);
+      });
+    }
+
+    /* ============================================================
+    LÓGICA DEL CONTADOR (RF03)
+    ============================================================ */
+    let contador = 0;
+    const elContador = document.getElementById("contador");
+
+    function agregar(boton) {
+      contador++; 
+      if (elContador) {
+        elContador.textContent = contador;
+        elContador.classList.remove("bump");
+        void elContador.offsetWidth; 
+        elContador.classList.add("bump");
+      }
+
+      const textoOriginal = boton.textContent;
+      boton.textContent = "Agregado ✓";
+      boton.classList.add("added");
+      
+      setTimeout(() => {
+        boton.textContent = textoOriginal;
+        boton.classList.remove("added");
+      }, 800);
+    }
+
+    /* ============================================================
+    MENÚ HAMBURGUESA MOVIL (RF05)
+    ============================================================ */
+    const btnMenu = document.getElementById("btnMenu");
+    const menu = document.getElementById("menu");
+
+    if (btnMenu && menu) {
+      btnMenu.addEventListener("click", () => {
+        const abierto = menu.classList.toggle("open");
+        btnMenu.setAttribute("aria-expanded", abierto);
+        btnMenu.textContent = abierto ? "✕" : "☰";
+      });
+      
+      // Cerrar menú automáticamente en móviles al hacer clic en un enlace
+      menu.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => {
+          if (window.innerWidth < 900) {
+            menu.classList.remove("open");
+            btnMenu.textContent = "☰";
+            btnMenu.setAttribute("aria-expanded", "false");
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>
